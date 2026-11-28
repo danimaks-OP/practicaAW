@@ -186,29 +186,41 @@ inputs.forEach((elem) => elem.addEventListener("input", () => elem.setCustomVali
 init_date.addEventListener("input", () => end_date.setCustomValidity(""));
 end_date.addEventListener("input", () => init_date.setCustomValidity(""));
 
-form.addEventListener("submit", async function(e) {
-    e.preventDefault();
+function validarFecha(fecha) {
+    if (typeof fecha !== 'string') return false;
+    const regex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!regex.test(fecha)) return false;
+    const date = new Date(fecha + 'T00:00:00Z');
+    return date.toISOString().slice(0, 10) === fecha;
+}
 
-    if (name.value.trim() === "")
-        name.setCustomValidity("El nombre no puede estar vacío");
+function validarCampos() {
+     if (name.value.trim() === "")
+        name.setCustomValidity("El nombre no puede ser un campo vacío");
 
     if (places.value === "" || Number(places.value) < 1)
         places.setCustomValidity("Las plazas deben ser un número mayor o igual a 1");
 
-    if (id_docente.value === "" || Number(id_docente.value) <= 0 || !Number.isInteger(Number(id_docente.value)))
+    if (id_docente.value === "" || !Number.isInteger(Number(id_docente.value)) || Number(id_docente.value) <= 0)
         id_docente.setCustomValidity("El ID del docente debe ser un entero positivo");
 
-    if (id_aula.value === "" || Number(id_aula.value) <= 0 || !Number.isInteger(Number(id_aula.value)))
+    if (id_aula.value === "" || !Number.isInteger(Number(id_aula.value)) || Number(id_aula.value) <= 0)
         id_aula.setCustomValidity("El ID del aula debe ser un entero positivo");
 
-    if (init_date.value === "")
+    if (init_date.value === "" || !validarFecha(init_date.value))
         init_date.setCustomValidity("La fecha de inicio es obligatoria");
 
-    if (end_date.value === "")
+    if (end_date.value === "" || !validarFecha(end_date.value))
         end_date.setCustomValidity("La fecha de fin es obligatoria");
 
-    if (init_date.value !== "" && end_date.value !== "" && init_date.value > end_date.value)
+    if (init_date.value > end_date.value)
         end_date.setCustomValidity("La fecha de fin no puede ser anterior a la fecha de inicio");
+}
+
+form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    validarCampos();
 
     if (!form.reportValidity()) return;
 
@@ -243,7 +255,7 @@ form.addEventListener("submit", async function(e) {
 
     if(!res.ok){
         const error_data = await res.json();
-        showModal("ERROR", `Se ha producido un error al intentar insertar el curso: ${error_data.error}`);
+        showModal("Error al insertar", error_data.error);
         return;
     }
 
