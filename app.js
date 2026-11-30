@@ -1,7 +1,9 @@
 import "dotenv/config";
 import express from 'express';
-import cursosRouter from './routes/cursos.api.js';
 import ValidationError from './errors.js';
+import cursosRouter from './routes/cursos.api.js';
+import docentesRouter from './routes/docentes.api.js';
+import aulasRouter from './routes/aulas.api.js';
 
 const app = express();
 
@@ -10,6 +12,10 @@ app.use(express.json());
 app.use(express.static('./public'));
 
 app.use('/api/cursos', cursosRouter);
+
+app.use('/api/docentes', docentesRouter);
+
+app.use('/api/aulas', aulasRouter);
 
 app.use((err, req, res, next) => { 
     console.log(err);

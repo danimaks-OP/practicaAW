@@ -60,6 +60,37 @@
                 <li class="breadcrumb-item active" aria-current="page">Aulas</li>
             </ol>
         </nav>
+        <div class="container">
+            <h1 class="text-center my-3">Portal de aulas</h1>
+            <div class="row g-2 mt-5">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <label class="input-group-text" for="search_aula">Filtrar <img src="./assets/icons/filter.svg" alt="" class="ms-2"></label>
+                        <input class="form-control" id="search_aula" name="search_aula" type="search" placeholder="Nombre del aula" aria-controls="aulas_tab">
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive my-3">
+                <div class="text-end">
+                    <p class="m-0 mb-1"><span id="n_aulas"></span> aulas encontradas</p>
+                </div>
+                <table class="table table-primary mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Edificio</th>
+                            <th>Planta</th>
+                            <th>Capacidad</th>
+                            <th>Equipamiento</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="aulas_tab">
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
     <footer class="d-flex flex-wrap justify-content-between">
         <p>Centro de formación y gestión académica</p>
@@ -67,20 +98,21 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/aulas.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
         const fontSize = localStorage.getItem("fontsize");
-        
-        if(theme === "dark")
+
+        if (theme === "dark")
             document.documentElement.classList.add("dark-theme");
 
-        if(contrast === "high")
+        if (contrast === "high")
             document.documentElement.classList.add("high-contrast");
 
-        if(fontSize === "big"){
+        if (fontSize === "big") {
             document.documentElement.classList.add("big-fontsize")
-        }else if(fontSize === "small"){
+        } else if (fontSize === "small") {
             document.documentElement.classList.add("small-fontsize")
         }
     </script>

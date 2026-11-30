@@ -43,7 +43,7 @@ const coursesTable = document.getElementById("courses_tab");
 const nCourses = document.getElementById("n_courses");
 
 // Elegimos que el tipo de filtro se mantenga en local y la busqueda por nombre sea por sesion
-let filter_name = sessionStorage.getItem("filter_name") ? sessionStorage.getItem("filter_name") : "";
+let filter_name = sessionStorage.getItem("filter_name_course") ? sessionStorage.getItem("filter_name_course") : "";
 let filter_type = localStorage.getItem("filter_type") ? localStorage.getItem("filter_type") : "";
 
 
@@ -125,12 +125,12 @@ function showLoadingTable() {
 // Filtrar nombre de cursos
 
 const search = document.getElementById("search_course");
-search.value = sessionStorage.getItem("filter_name") ? sessionStorage.getItem("filter_name") : "";
+search.value = sessionStorage.getItem("filter_name_course") ? sessionStorage.getItem("filter_name_course") : "";
 
 search.addEventListener("input", function () {
     filter_name = search.value;
     try {
-        sessionStorage.setItem("filter_name", search.value);
+        sessionStorage.setItem("filter_name_course", search.value);
     } catch (err) {
         console.warn("No se pudo guardar la búsqueda en sessionStorage: ", err);
     }

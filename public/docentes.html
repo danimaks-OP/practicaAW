@@ -60,6 +60,36 @@
                 <li class="breadcrumb-item active" aria-current="page">Docentes</li>
             </ol>
         </nav>
+        <div class="container">
+            <h1 class="text-center my-3">Portal de docentes</h1>
+            <div class="row g-2 mt-5">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <label class="input-group-text" for="search_docente">Filtrar <img src="./assets/icons/filter.svg" alt="" class="ms-2"></label>
+                        <input class="form-control" id="search_docente" name="search_docente" type="search" placeholder="Nombre del docente" aria-controls="docentes_tab">
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive my-3">
+                <div class="text-end">
+                    <p class="m-0 mb-1"><span id="n_docentes"></span> docentes encontrados</p>
+                </div>
+                <table class="table table-primary mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Especialidad</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="docentes_tab">
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
     <footer class="d-flex flex-wrap justify-content-between">
         <p>Centro de formación y gestión académica</p>
@@ -67,6 +97,7 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/docentes.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
