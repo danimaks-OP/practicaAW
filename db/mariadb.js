@@ -17,4 +17,8 @@ async function query(sql, params){
     }
 }
 
-export default { query };
+async function getConnection(){
+    return await pool.getConnection();
+}
+
+export default { query, getConnection };

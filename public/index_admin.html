@@ -12,10 +12,10 @@
     <link rel="stylesheet" href="./css/estilos.css">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-xxl sticky-top">
+<body class="d-flex flex-column min-vh-100" data-acceso="admin">
+    <header class="navbar navbar-expand-xl sticky-top">
         <div class="container-fluid">
-            <a class="navbar-brand" href="./index.html" aria-current="page">
+            <a class="navbar-brand" href="./index.html">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
                 <span class="brand-name">Centro de Formación</span>
             </a>
@@ -24,29 +24,56 @@
                 <img src="./assets/icons/list-stripes.svg" alt="">
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- js/session.js se encarga de mostrar solo lo que el rol del usuario pueda ver-->
                 <nav aria-label="Navegación principal">
                     <ul class="navbar-nav border-sep">
-                        <li class="nav-item"><a class="nav-link" href="./index.html" aria-current="page">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
                         <li class="nav-item"><a class="nav-link" href="./cursos.html">Cursos</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./matriculas.html">Matrículas</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./docentes.html">Docentes</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <li class="nav-item" data-rol="alumno" hidden><a class="nav-link" href="./matriculas.html">Mis matrículas</a></li>
+                        <li class="nav-item" data-rol="admin" hidden><a class="nav-link" href="./index_admin.html" aria-current="page">Administración</a></li>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav" data-rol="visitante" hidden>
+                        <li class="nav-item dropdown">
+                            <p class="nav-link btn log-btn m-0" tabindex="0">Iniciar sesión</p>
+                            <div class="dropdown-menu dropdown-element p-3">
+                                <form aria-label="Iniciar sesión" id="login_form" novalidate>
+                                    <div class="mb-2">
+                                        <label for="login_email">Correo electrónico</label>
+                                        <input type="email" name="login_email" id="login_email" 
+                                            placeholder="Introduzca su email de registro" 
+                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm" 
+                                            required>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="login_passwd">Contraseña</label>
+                                        <input type="password" name="login_passwd" id="login_passwd"
+                                            placeholder="Introduzca su contraseña" class="form-control form-control-sm"
+                                            minlength="8" maxlength="64" 
+                                            required>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                    <button type="submit" class="btn w-100">Entrar</button>
+                                </form>
+                            </div>
+                        </li>
+                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a></li>
+                    </ul>
+                    <ul class="navbar-nav" data-rol="alumno admin" hidden>
                         <li class="nav-item dropdown profile-menu">
                             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                                aria-expanded="false" aria-label="Perfil">
+                                aria-expanded="false">
                                 <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
-                                <span class="d-xl-none">Perfil</span>
+                                <span class="nombre-usuario"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="./importar-datos.html">Importar datos</a></li>
-                                <li><a class="dropdown-item" href="./estadisticas.html">Estadísticas</a></li>
-                                <li><a class="dropdown-item" href="./configuracion.html">Configuración</a></li>
-                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                                <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
+                                <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
+                                <li><button type="button" class="dropdown-item fw-bold logout" id="logout">Cerrar sesión</button></li>
                             </ul>
                         </li>
                     </ul>
@@ -55,167 +82,21 @@
         </div>
     </header>
     <main class="flex-grow-1">
-        <section class="container text-center">
-            <h1 class="my-3">Formación para construir tu futuro</h1>
-            <p class="mx-5">Apostamos por una gestión académica eficiente, cercana e innovadora, orientada a facilitar
-                la organización y el seguimiento de toda la actividad educativa. Nuestra plataforma permite gestionar
-                cursos, aulas, clases, docentes y alumnado de forma sencilla y centralizada, facilitando la coordinación
-                y el correcto funcionamiento del centro.</p>
-        </section>
-        <section class="program-highlights">
-            <h2 class="visually-hidden">¿Por qué elegir nuestro centro de formación?</h2>
-            <ul>
-                <li>
-                    <h3>Educación de calidad</h3>
-                    <p>
-                        Contamos con profesionales cualificados y programas
-                        formativos adaptados a las necesidades de nuestro
-                        alumnado
-                    </p>
-                </li>
-                <li>
-                    <h3>Atención personalizada</h3>
-                    <p>
-                        Realizamos un seguimiento cercano que permite
-                        detectar las necesidades de cada estudiante y
-                        acompañarlo durante su formación
-                    </p>
-                </li>
-                <li>
-                    <h3>Innovación</h3>
-                    <p>
-                        Incorporamos nuevas tecnologías y metodologías
-                        educativas para crear experiencias de aprendizaje
-                        actuales y dinámicas
-                    </p>
-                </li>
+        <nav class="breadcrumb-bar" aria-label="Ruta de navegación">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="./index.html">Inicio</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Administración</li>
+            </ol>
+        </nav>
+        <section class="container my-4">
+            <h1 class="text-center my-3">Panel de administración</h1>
+            <p class="text-center">Hola, <span class="nombre-usuario"></span>.</p>
+            <ul class="list-group mx-auto my-4 admin-panel">
+                <li class="list-group-item"><a href="./cursos.html">Gestión de cursos</a>: crear, modificar y eliminar cursos</li>
+                <li class="list-group-item"><a href="./matriculas.html">Gestión de matrículas</a>: consultar y cancelar matrículas</li>
+                <li class="list-group-item"><a href="./usuarios.html">Usuarios</a>: consultar los usuarios registrados</li>
+                <li class="list-group-item"><a href="./docentes.html">Docentes</a> y <a href="./aulas.html">aulas</a>: consultar su información</li>
             </ul>
-        </section>
-        <section class="container text-center">
-            <h2 class="my-4">Descubre todo lo que nuestro centro de formación puede ofrecerte</h2>
-            <p>
-                Creemos que la formación debe ir más allá de la
-                adquisición de conocimientos. Por ello, combinamos
-                contenidos teóricos con actividades prácticas,
-                herramientas digitales y proyectos que permiten
-                aplicar lo aprendido. Además ofrecemos un entorno preparado
-                para que cada estudiante pueda desarrollar sus capacidades,
-                adquirir nuevos conocimientos y prepararse para su futuro.
-            </p>
-            <p>
-                Nuestro objetivo es proporcionar al alumnado las
-                herramientas necesarias para desenvolverse con
-                autonomía y confianza en su futuro académico y
-                profesional.
-            </p>
-            <div class="carousel slide mt-5" id="features">
-                <div class="carousel-inner">
-                    <div class="carousel-item active">
-                        <img src="./assets/images/lesson.jpg" alt="Impartiendo clase">
-                        <div class="carousel-caption">
-                            <h3>Consulta los cursos</h3>
-                            <p class="pt-1">
-                                Explora la oferta formativa del centro y encuentra fácilmente los cursos que mejor se
-                                adapten a tus intereses. Consulta su información y descubre todos los detalles antes de
-                                realizar tu matrícula.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="carousel-item">
-                        <img src="./assets/images/professor.jpg" alt="Profesor explicando">
-                        <div class="carousel-caption">
-                            <h3>Conoce a tus docentes</h3>
-                            <p class="pt-1"> Consulta la información de los docentes del centro y conoce quiénes forman
-                                parte del
-                                equipo encargado de acompañarte durante tu formación. </p>
-                        </div>
-                    </div>
-                    <div class="carousel-item">
-                        <img src="./assets/images/laptop.jpg" alt="Tecleando en portátil">
-                        <div class="carousel-caption">
-                            <h3>Gestiona tus matrículas</h3>
-                            <p class="pt-1">
-                                Mantén el control sobre tu formación desde un único espacio.
-                                Podrás consultar tus matrículas actuales y revisar el historial
-                                de cursos realizados anteriormente.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#features" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon"></span>
-                    <span class="visually-hidden">Anterior</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#features" data-bs-slide="next">
-                    <span class="carousel-control-next-icon"></span>
-                    <span class="visually-hidden">Siguiente</span>
-                </button>
-            </div>
-            <p class="my-4">
-                Gestiona tu actividad académica de forma sencilla desde una única plataforma
-            </p>
-            <p class="mt-5 incentive">¡Puedes formar parte de nuestra comunidad ahora!</p>
-        </section>
-        <section class="accordion mt-5 mb-4" id="faqAccordion">
-            <h2 class="visually-hidden">Preguntas frecuentes</h2>
-            <div class="accordion-item">
-                <h3 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#collapse1" aria-expanded="false" aria-controls="collapse1">
-                        ¿Cómo puedo matricularme en un curso?
-                    </button>
-                </h3>
-                <div id="collapse1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Selecciona el curso que te interese desde el apartado Cursos y consulta su información.
-                        Si dispone de plazas y está abierto el periodo de matrícula,
-                        podrás realizar la inscripción desde la propia plataforma.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h3 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#collapse2" aria-expanded="false" aria-controls="collapse2">
-                        ¿Puedo cancelar una matrícula?
-                    </button>
-                </h3>
-                <div id="collapse2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Sí. Desde el apartado de Mis matrículas puedes consultar tus
-                        matrículas activas y cancelar aquellas que permitan esta opción
-                        según las condiciones establecidas por el centro.
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h3 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#collapse3" aria-expanded="false" aria-controls="collapse3">
-                        ¿Puedo modificar mis datos personales?
-                    </button>
-                </h3>
-                <div id="collapse3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Sí. Puedes acceder a tu Perfil para consultar y actualizar tus
-                        datos personales, ¡salvo tu email!
-                    </div>
-                </div>
-            </div>
-            <div class="accordion-item">
-                <h3 class="accordion-header">
-                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#collapse4" aria-expanded="false" aria-controls="collapse4">
-                        ¿Cómo puedo personalizar mi experiencia?
-                    </button>
-                </h3>
-                <div id="collapse4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                    <div class="accordion-body">
-                        Accede al apartado de Accesibilidad desde tu cuenta para configurar
-                        las opciones disponibles y adaptar la plataforma a tus necesidades.
-                    </div>
-                </div>
-            </div>
         </section>
     </main>
     <footer class="d-flex flex-wrap justify-content-between">
@@ -224,6 +105,8 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/sesion.js"></script>
+    <script type="module" src="./js/login.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");

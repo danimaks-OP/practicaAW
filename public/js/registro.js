@@ -1,3 +1,5 @@
+import { showModal } from "./comun.js";
+
 const form = document.getElementById('register_form');
 
 const name = form['reg_name'];
@@ -19,7 +21,7 @@ const inputs = [name, email, passwd, passwd_conf];
 inputs.forEach((elem) => elem.addEventListener('input', () => clear_validity(elem)));
 passwd.addEventListener('input', () => clear_validity(passwd_conf));
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     if (name.validity.valueMissing || name.value.trim() === "") {
@@ -52,10 +54,40 @@ form.addEventListener("submit", function (e) {
         return;
     }
 
+    // El servidor vuelve a validar, comprueba que el correo no exista y crea el alumno
+    const user = { nombre: name.value.trim(), email: email.value, password: passwd.value, confirmacion: passwd_conf.value };
+
+    let res;
+    try {
+        res = await fetch('/api/usuarios', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(user)
+        });
+    } catch (e) {
+        showModal("ERROR", "No se ha podido crear la cuenta por un error en la conexión");
+        return;
+    }
+
+    if (!res.ok) {
+    const error_data = await res.json();
+    // Correo ya registrado: el error se muestra junto a su campo
+    if (res.status === 409) {
+        report_input(email, error_data.error);
+        email.focus();
+        return;
+    }
+    showModal("ERROR", `Se ha producido un error al intentar crear la cuenta: ${error_data.error}`);
+    return;
+}
+
     // Modal
-    document.getElementById("regModalName").textContent = name.value;
-    document.getElementById("regModalEmail").textContent = email.value;
+    document.getElementById("regModalName").textContent = user.nombre;
+    document.getElementById("regModalEmail").textContent = user.email;
 
     const modal = new bootstrap.Modal(document.getElementById("successRegisterModal"));
     modal.show();
+    form.reset();
 });

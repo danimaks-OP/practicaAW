@@ -12,8 +12,8 @@
     <link rel="stylesheet" href="./css/estilos.css">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-md sticky-top">
+<body class="d-flex flex-column min-vh-100" data-acceso="visitante">
+    <header class="navbar navbar-expand-xl sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
@@ -24,22 +24,28 @@
                 <img src="./assets/icons/list-stripes.svg" alt="">
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- js/session.js se encarga de mostrar solo lo que el rol del usuario pueda ver-->
                 <nav aria-label="Navegación principal">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav border-sep">
                         <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./cursos.html">Cursos</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./docentes.html">Docentes</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <li class="nav-item" data-rol="alumno" hidden><a class="nav-link" href="./matriculas.html">Mis matrículas</a></li>
+                        <li class="nav-item" data-rol="admin" hidden><a class="nav-link" href="./index_admin.html">Administración</a></li>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav" data-rol="visitante" hidden>
                         <li class="nav-item dropdown">
                             <p class="nav-link btn log-btn m-0" tabindex="0">Iniciar sesión</p>
                             <div class="dropdown-menu dropdown-element p-3">
                                 <form aria-label="Iniciar sesión" id="login_form" novalidate>
                                     <div class="mb-2">
                                         <label for="login_email">Correo electrónico</label>
-                                        <input type="email" name="login_email" id="login_email"
-                                            placeholder="Introduzca su email de registro"
-                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm"
+                                        <input type="email" name="login_email" id="login_email" 
+                                            placeholder="Introduzca su email de registro" 
+                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm" 
                                             required>
                                         <div class="invalid-feedback"></div>
                                     </div>
@@ -47,15 +53,28 @@
                                         <label for="login_passwd">Contraseña</label>
                                         <input type="password" name="login_passwd" id="login_passwd"
                                             placeholder="Introduzca su contraseña" class="form-control form-control-sm"
-                                            minlength="8" maxlength="64" required>
+                                            minlength="8" maxlength="64" 
+                                            required>
                                         <div class="invalid-feedback"></div>
                                     </div>
                                     <button type="submit" class="btn w-100">Entrar</button>
                                 </form>
                             </div>
                         </li>
-                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html"
-                                aria-current="page">Registrarse</a>
+                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a></li>
+                    </ul>
+                    <ul class="navbar-nav" data-rol="alumno admin" hidden>
+                        <li class="nav-item dropdown profile-menu">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
+                                <span class="nombre-usuario"></span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
+                                <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
+                                <li><button type="button" class="dropdown-item fw-bold logout" id="logout">Cerrar sesión</button></li>
+                            </ul>
                         </li>
                     </ul>
                 </nav>
@@ -66,7 +85,7 @@
         <nav class="breadcrumb-bar" aria-label="Ruta de navegación">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="./index.html">Inicio</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Registro</li>
+                <li class="breadcrumb-item active">Registro</li>
             </ol>
         </nav>
         <section class="container-md">
@@ -116,49 +135,51 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <p class="modal-title h5">¡Registro enviado!</p>
+                    <p class="modal-title h5">¡Cuenta creada!</p>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
                     <p>Bienvenido <span class="fw-bold" id="regModalName"></span> a nuestro centro de formación.</p>
-                    <p>Ahora podrás iniciar sesión en nuestra plataforma mediante tu correo electrónico <span class="fw-bold" id="regModalEmail"></span>.</p>
+                    <p>Ahora podrás iniciar sesión en nuestra plataforma mediante tu correo electrónico <span
+                            class="fw-bold" id="regModalEmail"></span>.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal login -->
-    <div class="modal" tabindex="-1" id="successLogin">
+    <!-- Modal Estado Operación -->
+    <div class="modal" tabindex="-1" id="statusModal">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <p class="modal-title h5">Inicio de sesión</p>
+                    <p class="modal-title h5" id="statusTitle"></p>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <p>Sesión iniciada con <span class="fw-bold" id="loginModalEmail"></span></p>
+                    <p id="statusInfo"></p>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/sesion.js"></script>
     <script type="module" src="./js/registro.js"></script>
     <script type="module" src="./js/login.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
         const fontSize = localStorage.getItem("fontsize");
-        
-        if(theme === "dark")
+
+        if (theme === "dark")
             document.documentElement.classList.add("dark-theme");
 
-        if(contrast === "high")
+        if (contrast === "high")
             document.documentElement.classList.add("high-contrast");
 
-        if(fontSize === "big"){
+        if (fontSize === "big") {
             document.documentElement.classList.add("big-fontsize")
-        }else if(fontSize === "small"){
+        } else if (fontSize === "small") {
             document.documentElement.classList.add("small-fontsize")
         }
     </script>

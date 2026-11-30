@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="./css/estilos.css">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-acceso="publico">
     <header class="navbar navbar-expand-xl sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html">
@@ -24,29 +24,56 @@
                 <img src="./assets/icons/list-stripes.svg" alt="">
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- js/session.js se encarga de mostrar solo lo que el rol del usuario pueda ver-->
                 <nav aria-label="Navegación principal">
                     <ul class="navbar-nav border-sep">
                         <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a>
-                        </li>
-                        <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./docentes.html">Docentes</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <li class="nav-item" data-rol="alumno" hidden><a class="nav-link" href="./matriculas.html">Mis matrículas</a></li>
+                        <li class="nav-item" data-rol="admin" hidden><a class="nav-link" href="./index_admin.html">Administración</a></li>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav" data-rol="visitante" hidden>
+                        <li class="nav-item dropdown">
+                            <p class="nav-link btn log-btn m-0" tabindex="0">Iniciar sesión</p>
+                            <div class="dropdown-menu dropdown-element p-3">
+                                <form aria-label="Iniciar sesión" id="login_form" novalidate>
+                                    <div class="mb-2">
+                                        <label for="login_email">Correo electrónico</label>
+                                        <input type="email" name="login_email" id="login_email" 
+                                            placeholder="Introduzca su email de registro" 
+                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm" 
+                                            required>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="login_passwd">Contraseña</label>
+                                        <input type="password" name="login_passwd" id="login_passwd"
+                                            placeholder="Introduzca su contraseña" class="form-control form-control-sm"
+                                            minlength="8" maxlength="64" 
+                                            required>
+                                        <div class="invalid-feedback"></div>
+                                    </div>
+                                    <button type="submit" class="btn w-100">Entrar</button>
+                                </form>
+                            </div>
+                        </li>
+                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a></li>
+                    </ul>
+                    <ul class="navbar-nav" data-rol="alumno admin" hidden>
                         <li class="nav-item dropdown profile-menu">
                             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
-                                aria-expanded="false" aria-label="Perfil">
+                                aria-expanded="false">
                                 <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
-                                <span class="d-xl-none">Perfil</span>
+                                <span class="nombre-usuario"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="./perfil.html">Mi perfil</a></li>
-                                <li><a class="dropdown-item" href="./matriculas.html">Mis matrículas</a></li>
                                 <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
                                 <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
-                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                                <li><button type="button" class="dropdown-item fw-bold logout" id="logout">Cerrar sesión</button></li>
                             </ul>
                         </li>
                     </ul>
@@ -83,6 +110,33 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Detalle del curso: se rellena al pulsar "Ver" -->
+            <section class="card my-4" id="course_detail" aria-labelledby="detail_name" hidden>
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        <img id="detail_image" class="img-fluid rounded-start detail-image" alt="" hidden>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h2 class="h4 card-title" id="detail_name" tabindex="-1"></h2>
+                            <p id="detail_description"></p>
+                            <dl class="row mb-2">
+                                <dt class="col-sm-4">Docente</dt><dd class="col-sm-8" id="detail_teacher"></dd>
+                                <dt class="col-sm-4">Aula</dt><dd class="col-sm-8" id="detail_room"></dd>
+                                <dt class="col-sm-4">Fechas</dt><dd class="col-sm-8" id="detail_dates"></dd>
+                                <dt class="col-sm-4">Horario</dt><dd class="col-sm-8" id="detail_schedule"></dd>
+                                <dt class="col-sm-4">Plazas libres</dt><dd class="col-sm-8" id="detail_places"></dd>
+                                <dt class="col-sm-4">Estado</dt><dd class="col-sm-8" id="detail_state"></dd>
+                            </dl>
+                            <p class="fw-bold" id="detail_info"></p>
+                            <button type="button" class="btn enroll-btn" id="enroll_button" hidden>Matricularme</button>
+                            <button type="button" class="btn btn-outline-secondary" id="close_detail">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <div class="table-responsive my-3">
                 <div class="text-end">
                     <p class="m-0 mb-1"><span id="n_courses"></span> cursos encontrados</p>
@@ -99,15 +153,15 @@
                             <th>Horario</th>
                             <th>Plazas libres</th>
                             <th>Estado</th>
-                            <th></th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="courses_tab">
                     </tbody>
                 </table>
             </div>
-            <section class="container my-5">
-                <h2 class="my-3">Agregar curso</h2>
+            <section class="container my-5" id="course_admin" data-rol="admin" hidden>
+                <h2 class="my-3" id="form_title">Agregar curso</h2>
                 <form id="course_form">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -115,20 +169,31 @@
                             <input type="text" name="name_course" id="name_course" class="form-control"
                                 placeholder="Nombre del curso" maxlength="100" required>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-3">
                             <label for="places_course">Plazas disponibles <span class="text-danger">*</span></label>
                             <input type="number" name="places_course" id="places_course" class="form-control"
                                 placeholder="Introduzca las plazas disponibles" min="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="state_course">Estado<span class="text-danger">*</span></label>
+                            <select name="state_course" id="state_course" class="form-select" required>
+                                <option value="activo">Activo</option>
+                                <option value="inactivo">Inactivo</option>
+                            </select>
                         </div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="id_docente">ID Docente <span class="text-danger">*</span></label>
-                            <input type="number" name="id_docente" id="id_docente" class="form-control" placeholder="Identificador del docente que lo impartirá" min="1" required>
+                            <select name="id_docente" id="id_docente" class="form-select" required>
+                                <option value="">Seleccione el docente que lo impartirá</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label for="id_aula">ID Aula <span class="text-danger">*</span></label>
-                            <input type="number" name="id_aula" id="id_aula" class="form-control" placeholder="Identificador del aula donde se cursará" min="1" required>
+                            <select name="id_aula" id="id_aula" class="form-select" required>
+                                <option value="">Seleccione el aula donde se cursará</option>
+                            </select>
                         </div>
                     </div>
                     <div class="row g-3 mb-3">
@@ -141,20 +206,32 @@
                             <input type="date" name="end_date" id="end_date" class="form-control" required>
                         </div>
                     </div>
-                    <div class="row mb-3">
-                        <div class="col-md">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
                             <label for="schedule">Horario</label>
                             <input type="text" name="schedule" id="schedule" class="form-control"
                                 placeholder="Introduzca el horario en el que se impartirá" maxlength="100">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="image_course">Imagen</label>
+                            <select name="image_course" id="image_course" class="form-select">
+                                <option value="">Sin imagen</option>
+                                <option value="assets/images/classmates-class.jpg">Compañeros en clase</option>
+                                <option value="assets/images/laptop.jpg">Ordenador portátil</option>
+                                <option value="assets/images/lesson.jpg">Clase</option>
+                                <option value="assets/images/professor.jpg">Profesor</option>
+                            </select>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md">
                             <label for="description_course">Descripción</label>
-                            <textarea name="description_course" id="description_course" class="form-control" placeholder="Descripción del curso" maxlength="255"></textarea>
+                            <textarea name="description_course" id="description_course" class="form-control"
+                                placeholder="Descripción del curso" maxlength="255"></textarea>
                         </div>
                     </div>
-                    <button type="submit" class="btn w-100 mt-2">Añadir curso</button>
+                    <button type="submit" class="btn w-100 mt-2" id="submit_course">Añadir curso</button>
+                    <button type="button" class="btn btn-outline-secondary w-100 mt-2" id="cancel_edit" hidden>Cancelar modificación</button>
                 </form>
             </section>
         </div>
@@ -181,21 +258,23 @@
     </div>
 
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="./js/sesion.js"></script>
+    <script type="module" src="./js/login.js"></script>
     <script type="module" src="./js/cursos.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
         const fontSize = localStorage.getItem("fontsize");
-        
-        if(theme === "dark")
+
+        if (theme === "dark")
             document.documentElement.classList.add("dark-theme");
 
-        if(contrast === "high")
+        if (contrast === "high")
             document.documentElement.classList.add("high-contrast");
 
-        if(fontSize === "big"){
+        if (fontSize === "big") {
             document.documentElement.classList.add("big-fontsize")
-        }else if(fontSize === "small"){
+        } else if (fontSize === "small") {
             document.documentElement.classList.add("small-fontsize")
         }
     </script>

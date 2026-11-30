@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import cursosService from '../services/cursos.js'
+import { requiereAdmin } from '../middleware/auth.js'
 
 const router = Router();
 
@@ -12,7 +13,7 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', requiereAdmin, async (req, res, next) => {
     try{
         await cursosService.insertar(req.body);
         res.sendStatus(201);
@@ -20,5 +21,23 @@ router.post('/', async (req, res, next) => {
         next(e);
     }
 });
+
+router.put('/:id', requiereAdmin, async (req, res, next) => {
+    try{
+        await cursosService.actualizar(Number(req.params.id), req.body);
+        res.sendStatus(204);
+    }catch(e){
+        next(e);
+    }
+});
+
+router.delete('/:id', requiereAdmin, async (req, res, next) => {
+    try {
+        await cursosService.eliminar(Number(req.params.id));
+        res.sendStatus(204);
+    }catch(e){
+        next(e);
+    }
+})
 
 export default router;

@@ -527,3 +527,54 @@ form .btn:focus {
     color: white;
 }
 
+/* Práctica final: panel de administración y detalle del curso */
+.admin-panel {
+    max-width: 36rem;
+}
+
+.detail-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Que la cabecera fija no tape el detalle ni el formulario al desplazarse hasta ellos */
+#course_detail,
+#course_admin {
+    scroll-margin-top: 110px;
+}
+
+/* Botón «Matricularme» con el mismo estilo que los botones de los formularios */
+.enroll-btn {
+    background-color: var(--color-secondary);
+    color: white;
+}
+
+.enroll-btn:hover,
+.enroll-btn:focus {
+    background-color: var(--color-secondary-light);
+    color: white;
+}
+
+/* Detalle del curso y panel con el tema oscuro y alto contraste */
+.dark-theme .enroll-btn {
+    color: #1a1206;
+}
+
+.dark-theme .card,
+.dark-theme .list-group-item {
+    background-color: var(--color-bg-soft);
+    color: var(--color-text);
+}
+
+.dark-theme .card .btn-outline-secondary {
+    color: var(--color-text);
+    border-color: var(--color-text);
+}
+
+.high-contrast.dark-theme .card,
+.high-contrast.dark-theme .list-group-item {
+    background-color: #000000;
+    color: #ffffff;
+    border-color: #ffffff;
+}
