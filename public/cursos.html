@@ -108,7 +108,7 @@
             </div>
             <section class="container my-5">
                 <h2 class="my-3">Agregar curso</h2>
-                <form id="course_form">
+                <form id="create_form">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="name_course">Nombre <span class="text-danger">*</span></label>
@@ -139,6 +139,62 @@
                         <div class="col-md-6">
                             <label for="end_date">Fecha Fin <span class="text-danger">*</span></label>
                             <input type="date" name="end_date" id="end_date" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md">
+                            <label for="schedule">Horario</label>
+                            <input type="text" name="schedule" id="schedule" class="form-control"
+                                placeholder="Introduzca el horario en el que se impartirá" maxlength="100">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md">
+                            <label for="description_course">Descripción</label>
+                            <textarea name="description_course" id="description_course" class="form-control" placeholder="Descripción del curso" maxlength="255"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn w-100 mt-2">Añadir curso</button>
+                </form>
+            </section>
+            <section class="container my-5">
+                <h2 class="my-3">Modificar curso</h2>
+                <form id="update_form">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="id_course">ID <span class="text-danger">*</span></label>
+                            <input type="number" name="id_course" id="id_course" class="form-control"
+                                placeholder="ID del curso" min="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="name_course">Nombre </label>
+                            <input type="text" name="name_course" id="name_course" class="form-control"
+                                placeholder="Nombre del curso" maxlength="100">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="places_course">Plazas disponibles </label>
+                            <input type="number" name="places_course" id="places_course" class="form-control"
+                                placeholder="Introduzca las plazas disponibles" min="1">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="id_docente">ID Docente </label>
+                            <input type="number" name="id_docente" id="id_docente" class="form-control" placeholder="Identificador del docente que lo impartirá" min="1">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_aula">ID Aula <span class="text-danger">*</span></label>
+                            <input type="number" name="id_aula" id="id_aula" class="form-control" placeholder="Identificador del aula donde se cursará" min="1">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="init_date">Fecha Inicio </label>
+                            <input type="date" name="init_date" id="init_date" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="end_date">Fecha Fin </label>
+                            <input type="date" name="end_date" id="end_date" class="form-control">
                         </div>
                     </div>
                     <div class="row mb-3">

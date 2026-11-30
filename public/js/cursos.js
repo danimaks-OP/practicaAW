@@ -1,21 +1,39 @@
 let courses = [];
 
-function deleteCourse(id) {
-    const index = courses.findIndex((elem) => elem.id === id);
-    courses.splice(index, 1);
+// Modal
+
+function showModal(title, info) {
+    document.getElementById("statusTitle").textContent = title;
+    document.getElementById("statusInfo").textContent = info;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("statusModal")).show();
+}
+
+
+// Eliminar cursos
+
+async function deleteCourse(id) {
+    let res;
     try {
-        localStorage.setItem("courses", JSON.stringify(courses));
+        res = await fetch(`api/cursos/${id}`, { method: 'DELETE' });
     } catch (e) {
-        console.warn("No se pudieron guardar los cursos en localStorage: ", e);
+        showModal("ERROR", "No se ha podido eliminar el curso por un error en la conexión");
+        return;
     }
-    drawTable();
+
+    if (!res.ok) {
+        const error_data = await res.json();
+        showModal("Error al eliminar", error_data.error);
+        return;
+    }
+
+    loadCourses();
 }
 
 function createDeleteButton(courseId) {
     const btn = document.createElement("button");
     btn.textContent = "Eliminar";
     btn.classList.add("btn", "btn-danger");
-    btn.addEventListener("click", () => deleteCourse(courseId));
+    btn.addEventListener("click", async () => deleteCourse(courseId));
     const td_btn = document.createElement("td");
     td_btn.append(btn);
     return td_btn;
@@ -29,15 +47,17 @@ let filter_name = sessionStorage.getItem("filter_name") ? sessionStorage.getItem
 let filter_type = localStorage.getItem("filter_type") ? localStorage.getItem("filter_type") : "";
 
 
-function createTableData(tr, text){
-    const td = document.createElement("td");
-    td.textContent = text;
-    tr.append(td);
-}
+// Dibujar tabla
 
 function formatDate(date) {
     const [y, m, d] = date.slice(0, 10).split("-");
     return `${d}/${m}/${y}`;
+}
+
+function createTableData(tr, text) {
+    const td = document.createElement("td");
+    td.textContent = text;
+    tr.append(td);
 }
 
 function drawTable() {
@@ -61,16 +81,16 @@ function drawTable() {
         createTableData(tr, `${formatDate(c.fecha_inicio)} - ${formatDate(c.fecha_fin)}`);
         createTableData(tr, c.horario);
 
-        if((plazas_libres === 0)) tr.classList.add("table-danger");
+        if ((plazas_libres === 0)) tr.classList.add("table-danger");
         createTableData(tr, (plazas_libres === 0) ? "Completo" : `${plazas_libres}/${c.plazas}`);
 
         createTableData(tr, c.estado);
-        if(c.estado === "activo"){
+        if (c.estado === "activo") {
             tr.append(createDeleteButton(c.id_curso));
-        }else{
+        } else {
             createTableData(tr, "");
         }
-        
+
         frag.append(tr);
         count++;
     }
@@ -79,7 +99,7 @@ function drawTable() {
     nCourses.textContent = count;
 }
 
-function showErrorTable(error){
+function showErrorTable(error) {
     const tr = document.createElement("tr");
     tr.classList.add("table-danger");
     const td = document.createElement("td");
@@ -90,7 +110,7 @@ function showErrorTable(error){
     nCourses.textContent = "-";
 }
 
-function showLoadingTable(){
+function showLoadingTable() {
     const tr = document.createElement("tr");
     tr.classList.add("table-info");
     const td = document.createElement("td");
@@ -158,33 +178,8 @@ function loadCourses() {
 loadCourses();
 
 
-// Modal
 
-function showModal(title, info){
-    document.getElementById("statusTitle").textContent = title;
-    document.getElementById("statusInfo").textContent = info;
-    bootstrap.Modal.getOrCreateInstance(document.getElementById("statusModal")).show();
-}
-
-
-// Formulario añadir cursos
-
-const form = document.getElementById("course_form");
-
-const name = form["name_course"];
-const places = form["places_course"];
-const id_docente = form["id_docente"];
-const id_aula = form["id_aula"];
-const init_date = form["init_date"];
-const end_date = form["end_date"];
-const description = form["description_course"];
-const schedule = form["schedule"];
-
-const inputs = [name, places, id_docente, id_aula, init_date, end_date, description, schedule];
-inputs.forEach((elem) => elem.addEventListener("input", () => elem.setCustomValidity("")));
-
-init_date.addEventListener("input", () => end_date.setCustomValidity(""));
-end_date.addEventListener("input", () => init_date.setCustomValidity(""));
+// Formularios
 
 function validarFecha(fecha) {
     if (typeof fecha !== 'string') return false;
@@ -194,74 +189,207 @@ function validarFecha(fecha) {
     return date.toISOString().slice(0, 10) === fecha;
 }
 
-function validarCampos() {
-     if (name.value.trim() === "")
-        name.setCustomValidity("El nombre no puede ser un campo vacío");
+function initCreateForm() {
 
-    if (places.value === "" || Number(places.value) < 1)
-        places.setCustomValidity("Las plazas deben ser un número mayor o igual a 1");
+    const create_form = document.getElementById("create_form");
 
-    if (id_docente.value === "" || !Number.isInteger(Number(id_docente.value)) || Number(id_docente.value) <= 0)
-        id_docente.setCustomValidity("El ID del docente debe ser un entero positivo");
+    const name = create_form["name_course"];
+    const places = create_form["places_course"];
+    const id_docente = create_form["id_docente"];
+    const id_aula = create_form["id_aula"];
+    const init_date = create_form["init_date"];
+    const end_date = create_form["end_date"];
+    const description = create_form["description_course"];
+    const schedule = create_form["schedule"];
 
-    if (id_aula.value === "" || !Number.isInteger(Number(id_aula.value)) || Number(id_aula.value) <= 0)
-        id_aula.setCustomValidity("El ID del aula debe ser un entero positivo");
+    const inputs = [name, places, id_docente, id_aula, init_date, end_date, description, schedule];
+    inputs.forEach((elem) => elem.addEventListener("input", () => elem.setCustomValidity("")));
 
-    if (init_date.value === "" || !validarFecha(init_date.value))
-        init_date.setCustomValidity("La fecha de inicio es obligatoria");
+    init_date.addEventListener("input", () => end_date.setCustomValidity(""));
+    end_date.addEventListener("input", () => init_date.setCustomValidity(""));
 
-    if (end_date.value === "" || !validarFecha(end_date.value))
-        end_date.setCustomValidity("La fecha de fin es obligatoria");
+    create_form.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-    if (init_date.value > end_date.value)
-        end_date.setCustomValidity("La fecha de fin no puede ser anterior a la fecha de inicio");
+        if (name.value.trim() === "")
+            name.setCustomValidity("El nombre no puede ser un campo vacío");
+
+        if (places.value === "" || Number(places.value) < 1)
+            places.setCustomValidity("Las plazas deben ser un número mayor o igual a 1");
+
+        if (id_docente.value === "" || !Number.isInteger(Number(id_docente.value)) || Number(id_docente.value) <= 0)
+            id_docente.setCustomValidity("El ID del docente debe ser un entero positivo");
+
+        if (id_aula.value === "" || !Number.isInteger(Number(id_aula.value)) || Number(id_aula.value) <= 0)
+            id_aula.setCustomValidity("El ID del aula debe ser un entero positivo");
+
+        if (init_date.value === "" || !validarFecha(init_date.value))
+            init_date.setCustomValidity("La fecha de inicio es obligatoria");
+
+        if (end_date.value === "" || !validarFecha(end_date.value))
+            end_date.setCustomValidity("La fecha de fin es obligatoria");
+
+        if (init_date.value > end_date.value)
+            end_date.setCustomValidity("La fecha de fin no puede ser anterior a la fecha de inicio");
+
+        if (!create_form.reportValidity()) return;
+
+        let course = {
+            nombre: name.value.trim(),
+            id_docente: Number(id_docente.value),
+            id_aula: Number(id_aula.value),
+            plazas: Number(places.value),
+            fecha_inicio: init_date.value,
+            fecha_fin: end_date.value,
+        };
+
+        if (description.value.trim() !== "")
+            course.descripcion = description.value.trim();
+
+        if (schedule.value.trim() !== "")
+            course.horario = schedule.value.trim();
+
+        let res;
+        try {
+            res = await fetch('/api/cursos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(course)
+            });
+        } catch (e) {
+            showModal("ERROR", "No se ha podido insertar el curso por un error en la conexión");
+            return;
+        }
+
+        if (!res.ok) {
+            const error_data = await res.json();
+            showModal("Error al insertar", error_data.error);
+            return;
+        }
+
+        showModal("Éxito", "Se ha insertado el curso con éxito");
+
+        loadCourses();
+
+        create_form.reset();
+    });
+
 }
 
-form.addEventListener("submit", async function(e) {
-    e.preventDefault();
 
-    validarCampos();
+function initUpdateForm() {
 
-    if (!form.reportValidity()) return;
+    const update_form = document.getElementById("update_form");
 
-    let course = {
-        nombre: name.value.trim(),
-        id_docente: Number(id_docente.value),
-        id_aula: Number(id_aula.value),
-        plazas: Number(places.value),
-        fecha_inicio: init_date.value,
-        fecha_fin: end_date.value,
-    };
+    const id_curso = update_form["id_course"];
+    const name = update_form["name_course"];
+    const places = update_form["places_course"];
+    const id_docente = update_form["id_docente"];
+    const id_aula = update_form["id_aula"];
+    const init_date = update_form["init_date"];
+    const end_date = update_form["end_date"];
+    const description = update_form["description_course"];
+    const schedule = update_form["schedule"];
 
-    if(description.value.trim() !== "")
-        course.descripcion = description.value.trim();
+    const inputs = [name, places, id_docente, id_aula, init_date, end_date, description, schedule];
+    inputs.forEach((elem) => elem.addEventListener("input", () => elem.setCustomValidity("")));
 
-    if(schedule.value.trim() !== "")
-        course.horario = schedule.value.trim();
+    init_date.addEventListener("input", () => end_date.setCustomValidity(""));
+    end_date.addEventListener("input", () => init_date.setCustomValidity(""));
 
-    let res;
-    try{
-        res = await fetch('/api/cursos', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(course)
+    update_form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        let course = {};
+
+        if (id_curso.value === "" || Number(id_curso.value) < 1)
+            id_curso.setCustomValidity("Es obligatorio el ID del curso");
+
+        if (name.value.trim() !== "")
+            course.nombre = name.value.trim();
+
+        if (places.value !== "") {
+            if (Number(places.value) < 1) {
+                places.setCustomValidity("Las plazas deben ser un número mayor o igual a 1");
+            } else {
+                course.plazas = Number(places.value);
+            }
+        }
+
+        if (id_docente.value !== "") {
+            if (!Number.isInteger(Number(id_docente.value)) || Number(id_docente.value) <= 0) {
+                id_docente.setCustomValidity("El ID del docente debe ser un entero positivo");
+            } else {
+                course.id_docente = Number(id_docente.value);
+            }
+        }
+
+        if (id_aula.value !== "") {
+            if (!Number.isInteger(Number(id_aula.value)) || Number(id_aula.value) <= 0) {
+                id_aula.setCustomValidity("El ID del aula debe ser un entero positivo");
+            } else {
+                course.id_aula = Number(id_aula.value);
+            }
+        }
+
+        if (init_date.value !== "") {
+            if (validarFecha(init_date.value)) {
+                course.fecha_inicio = init_date.value;
+            } else {
+                init_date.setCustomValidity("La fecha de inicio es obligatoria");
+            }
+        }
+
+        if (end_date.value !== "") {
+            if (validarFecha(end_date.value)) {
+                course.fecha_fin = end_date.value;
+            } else {
+                end_date.setCustomValidity("La fecha de fin es obligatoria");
+            }
+        }
+
+        if (init_date.value !== "" && end_date.value !== "" && init_date.value > end_date.value)
+            end_date.setCustomValidity("La fecha de fin no puede ser anterior a la fecha de inicio");
+
+
+        if (description.value.trim() !== "")
+            course.descripcion = description.value.trim();
+
+        if (schedule.value.trim() !== "")
+            course.horario = schedule.value.trim();
+
+        if (!update_form.reportValidity()) return;
+
+        let res;
+        try {
+            res = await fetch(`/api/cursos/${id_curso.value}`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(course)
+            });
+        } catch (e) {
+            showModal("ERROR", "No se ha podido actualizar el curso por un error en la conexión");
+            return;
+        }
+
+        if (!res.ok) {
+            const error_data = await res.json();
+            showModal("Error al actualizar", error_data.error);
+            return;
+        }
+
+        showModal("Éxito", "Se ha actualizado el curso con éxito");
+
+        loadCourses();
+
+        update_form.reset();
     });
-    }catch(e){
-        showModal("ERROR", "No se ha podido insertar el curso por un error en la conexión");
-        return;
-    }
 
-    if(!res.ok){
-        const error_data = await res.json();
-        showModal("Error al insertar", error_data.error);
-        return;
-    }
+}
 
-    showModal("Éxito", "Se ha insertado el curso con éxito");
-
-    loadCourses();
-
-    form.reset();
-});
+initCreateForm();
+initUpdateForm();
