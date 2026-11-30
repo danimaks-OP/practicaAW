@@ -60,6 +60,15 @@ function createTableData(tr, text) {
     tr.append(td);
 }
 
+function createTableImage(tr, route) {
+    const td = document.createElement("td");
+    const img = document.createElement("img");
+    img.setAttribute("src", `/uploads/${route}`);
+    img.classList.add("img-fluid");
+    td.append(img);
+    tr.append(td);
+}
+
 function drawTable() {
     const frag = document.createDocumentFragment();
 
@@ -83,6 +92,11 @@ function drawTable() {
 
         if ((plazas_libres === 0)) tr.classList.add("table-danger");
         createTableData(tr, (plazas_libres === 0) ? "Completo" : `${plazas_libres}/${c.plazas}`);
+
+        if(c.imagen)
+            createTableImage(tr, c.imagen);
+        else
+            createTableData(tr, "");
 
         createTableData(tr, c.estado);
         if (c.estado === "activo") {

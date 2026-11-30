@@ -11,6 +11,15 @@ function createTableData(tr, text) {
     tr.append(td);
 }
 
+function createTableImage(tr, route) {
+    const td = document.createElement("td");
+    const img = document.createElement("img");
+    img.setAttribute("src", `/uploads/${route}`);
+    img.style.width = "3.2rem";
+    td.append(img);
+    tr.append(td);
+}
+
 function drawTable() {
     const frag = document.createDocumentFragment();
 
@@ -26,6 +35,11 @@ function drawTable() {
         createTableData(tr, d.email);
         createTableData(tr, d.especialidad);
         createTableData(tr, d.telefono);
+
+        if(d.foto)
+            createTableImage(tr, d.foto);
+        else
+            createTableData(tr, "");
 
         if (d.activo === 1) {
             createTableData(tr, "activo");
