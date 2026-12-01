@@ -15,7 +15,7 @@ function report_input(input, error) {
     input.parentElement.querySelector('.invalid-feedback').textContent = error;
 }
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     if (email.validity.valueMissing) {
@@ -36,8 +36,28 @@ form.addEventListener("submit", function (e) {
         return;
     }
 
-    // Modal
-    document.getElementById("loginModalEmail").textContent = email.value;
-    const modal = new bootstrap.Modal(document.getElementById("successLogin"));
-    modal.show();
+    const errorLabel = document.getElementById("loginError");
+
+    let res;
+    try{
+        res = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: email.value, password: passwd.value })
+        });
+    }catch(e){
+        errorLabel.textContent = "Ha ocurrido un error de conexión";
+    }
+console.log("a");
+    if(!res.ok){
+        console.log("b");
+        const err = await res.json();
+        errorLabel.textContent = err.error;
+    }else{
+        console.log("c");
+        window.location.href = "/";
+    }
+    console.log("d");
 });

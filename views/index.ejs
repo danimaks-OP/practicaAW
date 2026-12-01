@@ -13,7 +13,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-md sticky-top">
+    <header class="navbar navbar-expand-<%= rol === 'admin' ? 'xxl' : rol === 'alumno' ? 'xl' : 'md' %> sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html" aria-current="page">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
@@ -25,12 +25,43 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <nav aria-label="Navegación principal">
-                    <ul class="navbar-nav">
+                    <ul class="navbar-nav<%= rol ? ' border-sep' : '' %>">
                         <li class="nav-item"><a class="nav-link" href="./index.html" aria-current="page">Inicio</a></li>
+                        <% if (rol) { %>
+                        <li class="nav-item"><a class="nav-link" href="./cursos.html">Cursos</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <% } %>
+                        <% if (rol === 'admin') { %>
+                        <li class="nav-item"><a class="nav-link" href="./matriculas.html">Matrículas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
                     <ul class="navbar-nav">
+                        <% if (rol) { %>
+                        <li class="nav-item dropdown profile-menu">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                                aria-expanded="false" aria-label="Perfil">
+                                <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
+                                <span class="d-<%= rol === 'admin' ? 'xxl' : rol === 'alumno' ? 'xl' : 'md' %>-none">Perfil</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (rol === 'admin') { %>
+                                <li><a class="dropdown-item" href="./importar-datos.html">Importar datos</a></li>
+                                <li><a class="dropdown-item" href="./estadisticas.html">Estadísticas</a></li>
+                                <li><a class="dropdown-item" href="./configuracion.html">Configuración</a></li>
+                                <% } else { %>
+                                <li><a class="dropdown-item" href="./perfil.html">Mi perfil</a></li>
+                                <li><a class="dropdown-item" href="./matriculas.html">Mis matrículas</a></li>
+                                <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
+                                <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
+                                <% } %>
+                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                            </ul>
+                        </li>
+                        <% } else { %>
                         <li class="nav-item dropdown">
                             <p class="nav-link btn log-btn m-0" tabindex="0">Iniciar sesión</p>
                             <div class="dropdown-menu dropdown-element p-3">
@@ -51,11 +82,13 @@
                                         <div class="invalid-feedback"></div>
                                     </div>
                                     <button type="submit" class="btn w-100">Entrar</button>
+                                    <p class="text-danger mt-3 mb-0" id="loginError"></p>
                                 </form>
                             </div>
                         </li>
                         <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a>
                         </li>
+                        <% } %>
                     </ul>
                 </nav>
             </div>
@@ -231,23 +264,10 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
 
-    <!-- Modal login -->
-    <div class="modal" tabindex="-1" id="successLogin">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <p class="modal-title h5">Inicio de sesión enviado</p>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Sesión iniciada con <span class="fw-bold" id="loginModalEmail"></span></p>
-                </div>
-            </div>
-        </div>
-    </div>
-    
     <script src="./js/bootstrap.bundle.min.js"></script>
+    <% if (!rol) { %>
     <script type="module" src="./js/login.js"></script>
+    <% } %>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
