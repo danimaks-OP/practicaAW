@@ -39,6 +39,19 @@ function drawTable() {
         const tr = document.createElement("tr");
 
         createTableData(tr, c.id_curso);
+        // Imagen del curso (ruta relativa guardada en la base de datos)
+        const tdImg = document.createElement("td");
+        if (c.imagen) {
+            const img = document.createElement("img");
+            img.src = c.imagen;
+            img.alt = `Imagen del curso ${c.nombre}`;
+            img.width = 64;
+            img.height = 48;
+            tdImg.append(img);
+        } else {
+            tdImg.textContent = "-";
+        }
+        tr.append(tdImg);
         createTableData(tr, c.nombre);
         createTableData(tr, c.descripcion);
         createTableData(tr, c.docente);
@@ -61,7 +74,6 @@ function drawTable() {
 }
 
 // Filtrar nombre de cursos
-
 const search = document.getElementById("search_course");
 search.value = sessionStorage.getItem("filter_name") ? sessionStorage.getItem("filter_name") : "";
 
@@ -77,7 +89,6 @@ search.addEventListener("input", function () {
 
 
 // Filtrar cursos
-
 const select_courses = document.getElementById("filter_courses");
 select_courses.value = localStorage.getItem("filter_type") ? localStorage.getItem("filter_type") : "";
 
@@ -126,7 +137,6 @@ async function loadMyCourses() {
 }
 
 // Detalle del curso y matrícula
-
 const detail = document.getElementById("course_detail");
 const detailName = document.getElementById("detail_name");
 const detailImage = document.getElementById("detail_image");

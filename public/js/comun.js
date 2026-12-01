@@ -15,7 +15,7 @@ function showRow(table, text, style) {
     const tr = document.createElement("tr");
     tr.classList.add(style);
     const td = document.createElement("td");
-    td.setAttribute("colspan", "10");
+    td.setAttribute("colspan", "11");
     td.textContent = text;
     tr.append(td);
     table.replaceChildren(tr);

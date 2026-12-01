@@ -28,11 +28,16 @@
                 <nav aria-label="Navegación principal">
                     <ul class="navbar-nav border-sep">
                         <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a></li>
-                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./docentes.html">Docentes</a></li>
-                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link" href="./aulas.html">Aulas</a></li>
-                        <li class="nav-item" data-rol="alumno" hidden><a class="nav-link" href="./matriculas.html">Mis matrículas</a></li>
-                        <li class="nav-item" data-rol="admin" hidden><a class="nav-link" href="./index_admin.html">Administración</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a>
+                        </li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link"
+                                href="./docentes.html">Docentes</a></li>
+                        <li class="nav-item" data-rol="alumno admin" hidden><a class="nav-link"
+                                href="./aulas.html">Aulas</a></li>
+                        <li class="nav-item" data-rol="alumno" hidden><a class="nav-link" href="./matriculas.html">Mis
+                                matrículas</a></li>
+                        <li class="nav-item" data-rol="admin" hidden><a class="nav-link"
+                                href="./index_admin.html">Administración</a></li>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
@@ -43,9 +48,9 @@
                                 <form aria-label="Iniciar sesión" id="login_form" novalidate>
                                     <div class="mb-2">
                                         <label for="login_email">Correo electrónico</label>
-                                        <input type="email" name="login_email" id="login_email" 
-                                            placeholder="Introduzca su email de registro" 
-                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm" 
+                                        <input type="email" name="login_email" id="login_email"
+                                            placeholder="Introduzca su email de registro"
+                                            pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" class="form-control form-control-sm"
                                             required>
                                         <div class="invalid-feedback"></div>
                                     </div>
@@ -53,15 +58,15 @@
                                         <label for="login_passwd">Contraseña</label>
                                         <input type="password" name="login_passwd" id="login_passwd"
                                             placeholder="Introduzca su contraseña" class="form-control form-control-sm"
-                                            minlength="8" maxlength="64" 
-                                            required>
+                                            minlength="8" maxlength="64" required>
                                         <div class="invalid-feedback"></div>
                                     </div>
                                     <button type="submit" class="btn w-100">Entrar</button>
                                 </form>
                             </div>
                         </li>
-                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a></li>
+                        <li class="nav-item"><a class="nav-link btn register-btn" href="./registro.html">Registrarse</a>
+                        </li>
                     </ul>
                     <ul class="navbar-nav" data-rol="alumno admin" hidden>
                         <li class="nav-item dropdown profile-menu">
@@ -73,7 +78,8 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
                                 <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
-                                <li><button type="button" class="dropdown-item fw-bold logout" id="logout">Cerrar sesión</button></li>
+                                <li><button type="button" class="dropdown-item fw-bold logout" id="logout">Cerrar
+                                        sesión</button></li>
                             </ul>
                         </li>
                     </ul>
@@ -122,12 +128,18 @@
                             <h2 class="h4 card-title" id="detail_name" tabindex="-1"></h2>
                             <p id="detail_description"></p>
                             <dl class="row mb-2">
-                                <dt class="col-sm-4">Docente</dt><dd class="col-sm-8" id="detail_teacher"></dd>
-                                <dt class="col-sm-4">Aula</dt><dd class="col-sm-8" id="detail_room"></dd>
-                                <dt class="col-sm-4">Fechas</dt><dd class="col-sm-8" id="detail_dates"></dd>
-                                <dt class="col-sm-4">Horario</dt><dd class="col-sm-8" id="detail_schedule"></dd>
-                                <dt class="col-sm-4">Plazas libres</dt><dd class="col-sm-8" id="detail_places"></dd>
-                                <dt class="col-sm-4">Estado</dt><dd class="col-sm-8" id="detail_state"></dd>
+                                <dt class="col-sm-4">Docente</dt>
+                                <dd class="col-sm-8" id="detail_teacher"></dd>
+                                <dt class="col-sm-4">Aula</dt>
+                                <dd class="col-sm-8" id="detail_room"></dd>
+                                <dt class="col-sm-4">Fechas</dt>
+                                <dd class="col-sm-8" id="detail_dates"></dd>
+                                <dt class="col-sm-4">Horario</dt>
+                                <dd class="col-sm-8" id="detail_schedule"></dd>
+                                <dt class="col-sm-4">Plazas libres</dt>
+                                <dd class="col-sm-8" id="detail_places"></dd>
+                                <dt class="col-sm-4">Estado</dt>
+                                <dd class="col-sm-8" id="detail_state"></dd>
                             </dl>
                             <p class="fw-bold" id="detail_info"></p>
                             <button type="button" class="btn enroll-btn" id="enroll_button" hidden>Matricularme</button>
@@ -145,6 +157,7 @@
                     <thead>
                         <tr>
                             <th>ID</th>
+                            <th>Imagen</th>
                             <th>Nombre</th>
                             <th>Descripcion</th>
                             <th>Docente</th>
@@ -216,6 +229,14 @@
                             <label for="image_course">Imagen</label>
                             <select name="image_course" id="image_course" class="form-select">
                                 <option value="">Sin imagen</option>
+                                <option value="img/cursos/curso01.png">Curso 1</option>
+                                <option value="img/cursos/curso02.png">Curso 2</option>
+                                <option value="img/cursos/curso03.png">Curso 3</option>
+                                <option value="img/cursos/curso04.png">Curso 4</option>
+                                <option value="img/cursos/curso05.png">Curso 5</option>
+                                <option value="img/cursos/curso06.png">Curso 6</option>
+                                <option value="img/cursos/curso07.png">Curso 7</option>
+                                <option value="img/cursos/curso08.png">Curso 8</option>
                                 <option value="assets/images/classmates-class.jpg">Compañeros en clase</option>
                                 <option value="assets/images/laptop.jpg">Ordenador portátil</option>
                                 <option value="assets/images/lesson.jpg">Clase</option>
@@ -231,7 +252,8 @@
                         </div>
                     </div>
                     <button type="submit" class="btn w-100 mt-2" id="submit_course">Añadir curso</button>
-                    <button type="button" class="btn btn-outline-secondary w-100 mt-2" id="cancel_edit" hidden>Cancelar modificación</button>
+                    <button type="button" class="btn btn-outline-secondary w-100 mt-2" id="cancel_edit" hidden>Cancelar
+                        modificación</button>
                 </form>
             </section>
         </div>

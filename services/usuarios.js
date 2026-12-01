@@ -21,7 +21,7 @@ async function registrar(u) {
     const existe = await db.query("SELECT 1 FROM usuarios WHERE email = ?", [u.email]);
     if (existe.length > 0) throw httpError(409, "Ya existe una cuenta con ese correo electrónico");
 
-    await db.query("INSERT INTO usuarios(nombre, email, password, rol, fecha_registro, activo) VALUES (?, ?, ?, 'alumno', NOW(), TRUE)", [u.nombre.trim(), u.email, hash]);
+    await db.query("INSERT INTO usuarios(nombre, email, password, rol, fecha_registro, activo) VALUES (?, ?, ?, 'alumno', NOW(), TRUE)", [u.nombre.trim(), u.email, u.password]);
 }
 
 async function login(datos) {
@@ -29,7 +29,7 @@ async function login(datos) {
 
     const usuarios = await db.query("SELECT id_usuario, nombre, email, password, rol, activo FROM usuarios WHERE email = ?", [datos.email]);
 
-    // Mismo mensaje si el correo no existe o si la contraseña no coincide con el hash guardado
+    // Mismo mensaje si el correo no existe o si la contraseña no coincide
     if (usuarios.length === 0 || usuarios[0].password !== datos.password) throw httpError(401, "Correo electrónico o contraseña incorrectos");
 
     const u = usuarios[0];

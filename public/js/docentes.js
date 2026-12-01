@@ -8,6 +8,18 @@ function drawTable(docentes){
     const frag = document.createDocumentFragment();
     for(const d of docentes){
         const tr = document.createElement("tr");
+        const tdFoto = document.createElement("td");
+        if (d.foto) {
+            const img = document.createElement("img");
+            img.src = d.foto;
+            img.alt = `Foto de ${d.nombre}`;
+            img.width = 48;
+            img.height = 48;
+            tdFoto.append(img);
+        } else {
+            tdFoto.textContent = "-";
+        }
+        tr.append(tdFoto);
         createTableData(tr, d.nombre);
         createTableData(tr, d.especialidad);
         createTableData(tr, d.email);
