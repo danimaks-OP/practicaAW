@@ -3,83 +3,48 @@ import error from '../errors.js';
 
 async function listar(user) {
     let cursos;
+    const query = "SELECT m.id_matricula, m.id_usuario, m.id_curso, c.nombre AS nombre_curso, m.fecha_matricula, m.estado FROM matriculas m JOIN cursos c ON m.id_curso = c.id_curso";
     if(user.rol == 'alumno'){
-        cursos = await db.query("SELECT id_matricula, id_usuario, id_curso, fecha_matricula, estado FROM matriculas WHERE id_usuario = ?", [user.id]);
+        cursos = await db.query(query + " WHERE m.id_usuario = ?", [user.id]);
     }else{
-        cursos = await db.query("SELECT id_matricula, id_usuario, id_curso, fecha_matricula, estado FROM matriculas");
+        cursos = await db.query(query);
     } 
     return cursos;
 }
 
-
-async function insertar(id, data) {
-
-    const docente = await db.query("SELECT 1 FROM docentes WHERE id_docente = ? AND activo", [c.id_docente]);
-    const aula = await db.query("SELECT 1 FROM aulas WHERE id_aula = ? AND estado = 'activa'", [c.id_aula]);
-    const repetido = await db.query("SELECT 1 FROM cursos WHERE nombre = ? AND estado = 'activo'", [c.nombre]);
-
-    if (docente.length === 0)
-        throw new error.ValidationError("Docente inexistente");
-
-    if (aula.length === 0)
-        throw new error.ValidationError("Aula inexistente");
-
-    if (repetido.length !== 0)
-        throw new error.ValidationError("Ya existe un curso con el mismo nombre");
-
-    await db.query("INSERT INTO cursos(id_docente, id_aula, nombre, descripcion, fecha_inicio, fecha_fin, horario, plazas) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        [c.id_docente, c.id_aula, c.nombre, c.descripcion ?? null, c.fecha_inicio, c.fecha_fin, c.horario ?? null, c.plazas]);
+async function checkPlazas(cursoId, plazas) {
+    const ocupadas = await db.query("SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'", [cursoId]);
+    if (ocupadas[0].ocupadas >= plazas)
+        throw new error.ValidationError("No hay plazas disponibles en este curso");
 }
 
+async function insertar(id_usuario, data) {
 
-async function actualizar(id, c) {
+    const curso = await db.query("SELECT plazas FROM cursos WHERE id_curso = ? AND estado = 'activo'", [data.id_curso]);
 
-    const curso = await db.query("SELECT DATE_FORMAT(fecha_inicio, '%Y-%m-%d') AS fecha_inicio, DATE_FORMAT(fecha_fin, '%Y-%m-%d') AS fecha_fin FROM cursos WHERE id_curso = ? AND estado = 'activo'", [id]);
     if (curso.length === 0)
-        throw new error.ValidationError("No existe un curso activo con el ID proporcionado");
+        throw new error.ValidationError("Curso inexistente");
 
-    if(c.nombre){
-        const repetido = await db.query("SELECT 1 FROM cursos WHERE nombre = ? AND estado = 'activo'", [c.nombre]);
-        if(repetido.length !== 0)
-            throw new error.ValidationError("Ya existe un curso con el mismo nombre");
+    const matricula = await db.query("SELECT estado FROM matriculas WHERE id_usuario = ? AND id_curso = ?", [id_usuario, data.id_curso]);
+
+    if (matricula.length === 0){
+        await checkPlazas(data.id_curso, curso[0].plazas);
+        await db.query("INSERT INTO matriculas(id_usuario, id_curso) VALUES (?, ?)", [id_usuario, data.id_curso]);
+        return true;
+    }else if(matricula[0].estado === "cancelada"){
+        await checkPlazas(data.id_curso, curso[0].plazas);
+        await db.query("UPDATE matriculas SET estado = 'activa', fecha_matricula = NOW() WHERE id_usuario = ? AND id_curso = ?", [id_usuario, data.id_curso]);
+        return false;
+    }else{
+        throw new error.ValidationError("El usuario ya está matriculado en este curso");
     }
-
-    if(c.id_docente){
-        const docente = await db.query("SELECT 1 FROM docentes WHERE id_docente = ? AND activo", [c.id_docente]);
-        if (docente.length === 0)
-            throw new error.ValidationError("Docente inexistente");
-    }
-
-    if(c.id_aula){
-        const aula = await db.query("SELECT 1 FROM aulas WHERE id_aula = ? AND estado = 'activa'", [c.id_aula]);
-        if (aula.length === 0)
-            throw new error.ValidationError("Aula inexistente");
-    }
-
-    if (c.plazas) {
-        const cant = await db.query("SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'", [id]);
-        if (c.plazas < Number(cant[0].ocupadas))
-            throw new error.ValidationError("El número de plazas no puede ser inferior a las plazas ya ocupadas actualmente");
-    }
-
-    if(c.fecha_inicio && c.fecha_inicio > curso[0].fecha_fin)
-        throw new error.ValidationError("La fecha de inicio no puede ser posterior a la de fin");
-
-    if(c.fecha_fin && c.fecha_fin < curso[0].fecha_inicio)
-        throw new error.ValidationError("La fecha de fin no puede ser inferior a la de inicio");
-
-    console.log(c.fecha_inicio);
-    console.log(c.fecha_fin);
-    await db.query("UPDATE cursos SET nombre = COALESCE(?,nombre), id_docente = COALESCE(?, id_docente), id_aula = COALESCE(?, id_aula), plazas = COALESCE(?, plazas), descripcion = COALESCE(?,descripcion), fecha_inicio = COALESCE(?,fecha_inicio), fecha_fin = COALESCE(?, fecha_fin), horario = COALESCE(?, horario) WHERE id_curso = ? AND estado = 'activo'", 
-        [c.nombre ?? null, c.id_docente ?? null, c.id_aula ?? null, c.plazas ?? null, c.descripcion ?? null, c.fecha_inicio ?? null, c.fecha_fin ?? null, c.horario ?? null, id]);
 }
-
 
 async function eliminar(id) {
-    const res = await db.query("UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ? AND estado = 'activo'", [id]);
+    const res = await db.query("UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ? AND estado = 'activa'", [id]);
     if (res.affectedRows === 0)
-        throw new error.ValidationError("No existe un curso con el ID proporcionado o ya está inactivo");
+        throw new error.ValidationError("No existe una matrícula con los IDs proporcionados o ya está cancelada");
 }
 
 
-export default { listar, insertar, actualizar, eliminar };
+export default { listar, insertar, eliminar };

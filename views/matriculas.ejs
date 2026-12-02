@@ -10,6 +10,11 @@
     <link rel="icon" type="image/png" href="./assets/logos/logo_32.png">
     <link rel="stylesheet" href="./css/bootstrap.min.css">
     <link rel="stylesheet" href="./css/estilos.css">
+    <% if(rol === 'admin'){ %>
+    <style> th:last-child, td:last-child { display: none; } </style>
+    <% } else { %>
+    <style> th:nth-child(2), td:nth-child(2) { display: none; } </style>
+    <% } %>
 </head>
 
 <body class="d-flex flex-column min-vh-100">
@@ -78,9 +83,10 @@
                 </div>
                 <table class="table table-primary mb-0<%= rol !== 'admin' ? ' sin-usuario' : '' %>">
                     <thead>
-                        <tr class="text-center">
+                        <tr>
                             <th>ID</th>
                             <th<%= rol !== 'admin' ? ' hidden' : '' %>>ID Usuario</th>
+                            <th>Nombre Curso</th>
                             <th>ID Curso</th>
                             <th>Fecha</th>
                             <th>Estado</th>

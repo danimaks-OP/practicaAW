@@ -15,8 +15,9 @@ router.get('/', checkRole.checkLoged, async (req, res, next) => {
 
 router.post('/', checkRole.checkAlumno, async (req, res, next) => {
     try {
-        await matriculasService.insertar(req.session.usuario.id, req.body);
-        res.sendStatus(201);
+        const created = await matriculasService.insertar(req.session.usuario.id, req.body);
+        if(created) res.sendStatus(201);
+        else res.sendStatus(204);
     } catch (e) {
         next(e);
     }
@@ -24,7 +25,7 @@ router.post('/', checkRole.checkAlumno, async (req, res, next) => {
 
 router.delete('/:id', checkRole.checkAlumno, async (req, res, next) => {
     try {
-        await matriculasService.eliminar(req.params.id)
+        await matriculasService.eliminar(req.params.id);
         res.sendStatus(204);
     } catch (e) {
         next(e);
