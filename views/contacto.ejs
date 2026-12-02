@@ -13,7 +13,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-xl sticky-top">
+    <header class="navbar navbar-expand-<%= rol === 'admin' ? 'xxl' : 'xl' %> sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
@@ -30,6 +30,10 @@
                         <li class="nav-item"><a class="nav-link" href="./cursos.html">Cursos</a></li>
                         <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
                         <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <% if (rol === 'admin') { %>
+                        <li class="nav-item"><a class="nav-link" href="./matriculas.html">Matrículas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
@@ -38,15 +42,20 @@
                             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
                                 aria-expanded="false" aria-label="Perfil">
                                 <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
-                                <span class="d-xl-none">Perfil</span>
+                                <span class="d-<%= rol === 'admin' ? 'xxl' : 'xl' %>-none">Perfil</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (rol === 'admin') { %>
+                                <li><a class="dropdown-item" href="./importar-datos.html">Importar datos</a></li>
+                                <li><a class="dropdown-item" href="./estadisticas.html">Estadísticas</a></li>
+                                <li><a class="dropdown-item" href="./configuracion.html">Configuración</a></li>
+                                <% } else { %>
                                 <li><a class="dropdown-item" href="./perfil.html">Mi perfil</a></li>
                                 <li><a class="dropdown-item" href="./matriculas.html">Mis matrículas</a></li>
                                 <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
-                                <li><a class="dropdown-item" href="./contacto.html" aria-current="page">Contacto</a>
-                                </li>
-                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                                <li><a class="dropdown-item" href="./contacto.html" aria-current="page">Contacto</a></li>
+                                <% } %>
+                                <li><a class="dropdown-item fw-bold logout" href="/api/usuarios/logout">Cerrar sesión</a></li>
                             </ul>
                         </li>
                     </ul>

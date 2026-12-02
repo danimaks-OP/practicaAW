@@ -64,8 +64,6 @@ async function actualizar(id, c) {
     if(c.fecha_fin && c.fecha_fin < curso[0].fecha_inicio)
         throw new error.ValidationError("La fecha de fin no puede ser inferior a la de inicio");
 
-    console.log(c.fecha_inicio);
-    console.log(c.fecha_fin);
     await db.query("UPDATE cursos SET nombre = COALESCE(?,nombre), id_docente = COALESCE(?, id_docente), id_aula = COALESCE(?, id_aula), plazas = COALESCE(?, plazas), descripcion = COALESCE(?,descripcion), fecha_inicio = COALESCE(?,fecha_inicio), fecha_fin = COALESCE(?, fecha_fin), horario = COALESCE(?, horario) WHERE id_curso = ? AND estado = 'activo'", 
         [c.nombre ?? null, c.id_docente ?? null, c.id_aula ?? null, c.plazas ?? null, c.descripcion ?? null, c.fecha_inicio ?? null, c.fecha_fin ?? null, c.horario ?? null, id]);
 }

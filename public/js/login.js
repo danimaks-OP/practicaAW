@@ -40,7 +40,7 @@ form.addEventListener("submit", async function (e) {
 
     let res;
     try{
-        res = await fetch('/api/login', {
+        res = await fetch('/api/usuarios/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

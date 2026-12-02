@@ -3,9 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Aulas - Centro de Formación</title>
+    <title>Docentes - Centro de Formación</title>
     <meta name="description"
-        content="Consulta las aulas del Centro de Formación, descubre sus características y ubicaciones, y accede a la información de los espacios destinados a la enseñanza y el aprendizaje.">
+        content="Conoce a los docentes del Centro de Formación, consulta sus perfiles y especialidades, y descubre al equipo educativo que te acompañará durante tu aprendizaje.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" href="./assets/logos/logo_32.png">
     <link rel="stylesheet" href="./css/bootstrap.min.css">
@@ -13,7 +13,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-xl sticky-top">
+    <header class="navbar navbar-expand-<%= rol === 'admin' ? 'xxl' : 'xl' %> sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
@@ -28,8 +28,12 @@
                     <ul class="navbar-nav border-sep">
                         <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
                         <li class="nav-item"><a class="nav-link" href="./cursos.html">Cursos</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./aulas.html" aria-current="page">Aulas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./docentes.html" aria-current="page">Docentes</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <% if (rol === 'admin') { %>
+                        <li class="nav-item"><a class="nav-link" href="./matriculas.html">Matrículas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
@@ -38,14 +42,20 @@
                             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
                                 aria-expanded="false" aria-label="Perfil">
                                 <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
-                                <span class="d-xl-none">Perfil</span>
+                                <span class="d-<%= rol === 'admin' ? 'xxl' : 'xl' %>-none">Perfil</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (rol === 'admin') { %>
+                                <li><a class="dropdown-item" href="./importar-datos.html">Importar datos</a></li>
+                                <li><a class="dropdown-item" href="./estadisticas.html">Estadísticas</a></li>
+                                <li><a class="dropdown-item" href="./configuracion.html">Configuración</a></li>
+                                <% } else { %>
                                 <li><a class="dropdown-item" href="./perfil.html">Mi perfil</a></li>
                                 <li><a class="dropdown-item" href="./matriculas.html">Mis matrículas</a></li>
                                 <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
                                 <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
-                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                                <% } %>
+                                <li><a class="dropdown-item fw-bold logout" href="/api/usuarios/logout">Cerrar sesión</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -57,36 +67,36 @@
         <nav class="breadcrumb-bar" aria-label="Ruta de navegación">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="./index.html">Inicio</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Aulas</li>
+                <li class="breadcrumb-item active" aria-current="page">Docentes</li>
             </ol>
         </nav>
         <div class="container">
-            <h1 class="text-center my-3">Portal de aulas</h1>
+            <h1 class="text-center my-3">Portal de docentes</h1>
             <div class="row g-2 mt-5">
                 <div class="col-md-4">
                     <div class="input-group">
-                        <label class="input-group-text" for="search_aula">Filtrar <img src="./assets/icons/filter.svg" alt="" class="ms-2"></label>
-                        <input class="form-control" id="search_aula" name="search_aula" type="search" placeholder="Nombre del aula" aria-controls="aulas_tab">
+                        <label class="input-group-text" for="search_docente">Filtrar <img src="./assets/icons/filter.svg" alt="" class="ms-2"></label>
+                        <input class="form-control" id="search_docente" name="search_docente" type="search" placeholder="Nombre del docente" aria-controls="docentes_tab">
                     </div>
                 </div>
             </div>
             <div class="table-responsive my-3">
                 <div class="text-end">
-                    <p class="m-0 mb-1"><span id="n_aulas"></span> aulas encontradas</p>
+                    <p class="m-0 mb-1"><span id="n_docentes"></span> docentes encontrados</p>
                 </div>
                 <table class="table table-primary mb-0">
                     <thead>
                         <tr>
                             <th>ID</th>
                             <th>Nombre</th>
-                            <th>Edificio</th>
-                            <th>Planta</th>
-                            <th>Capacidad</th>
-                            <th>Equipamiento</th>
+                            <th>Email</th>
+                            <th>Especialidad</th>
+                            <th>Teléfono</th>
+                            <th>Imagen</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
-                    <tbody id="aulas_tab" class="text-capitalize align-middle">
+                    <tbody id="docentes_tab" class="text-capitalize align-middle">
                     </tbody>
                 </table>
             </div>
@@ -98,21 +108,21 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
     <script src="./js/bootstrap.bundle.min.js"></script>
-    <script type="module" src="./js/aulas.js"></script>
+    <script type="module" src="./js/docentes.js"></script>
     <script>
         const theme = localStorage.getItem("theme");
         const contrast = localStorage.getItem("contrast");
         const fontSize = localStorage.getItem("fontsize");
-
-        if (theme === "dark")
+        
+        if(theme === "dark")
             document.documentElement.classList.add("dark-theme");
 
-        if (contrast === "high")
+        if(contrast === "high")
             document.documentElement.classList.add("high-contrast");
 
-        if (fontSize === "big") {
+        if(fontSize === "big"){
             document.documentElement.classList.add("big-fontsize")
-        } else if (fontSize === "small") {
+        }else if(fontSize === "small"){
             document.documentElement.classList.add("small-fontsize")
         }
     </script>

@@ -13,7 +13,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100">
-    <header class="navbar navbar-expand-xl sticky-top">
+    <header class="navbar navbar-expand-<%= rol === 'admin' ? 'xxl' : 'xl' %> sticky-top">
         <div class="container-fluid">
             <a class="navbar-brand" href="./index.html">
                 <img src="./assets/logos/logo_64.png" alt="" width="64" height="64">
@@ -27,10 +27,13 @@
                 <nav aria-label="Navegación principal">
                     <ul class="navbar-nav border-sep">
                         <li class="nav-item"><a class="nav-link" href="./index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" href="./cursos.html" aria-current="page">Cursos</a></li>
                         <li class="nav-item"><a class="nav-link" href="./docentes.html">Docentes</a></li>
                         <li class="nav-item"><a class="nav-link" href="./aulas.html">Aulas</a></li>
+                        <% if (rol === 'admin') { %>
+                        <li class="nav-item"><a class="nav-link" href="./matriculas.html">Matrículas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="./usuarios.html">Usuarios</a></li>
+                        <% } %>
                     </ul>
                 </nav>
                 <nav aria-label="Navegación para el usuario">
@@ -39,14 +42,20 @@
                             <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown"
                                 aria-expanded="false" aria-label="Perfil">
                                 <img src="./assets/icons/profile-circle.svg" alt="" class="profile-icon">
-                                <span class="d-xl-none">Perfil</span>
+                                <span class="d-<%= rol === 'admin' ? 'xxl' : 'xl' %>-none">Perfil</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
+                                <% if (rol === 'admin') { %>
+                                <li><a class="dropdown-item" href="./importar-datos.html">Importar datos</a></li>
+                                <li><a class="dropdown-item" href="./estadisticas.html">Estadísticas</a></li>
+                                <li><a class="dropdown-item" href="./configuracion.html">Configuración</a></li>
+                                <% } else { %>
                                 <li><a class="dropdown-item" href="./perfil.html">Mi perfil</a></li>
                                 <li><a class="dropdown-item" href="./matriculas.html">Mis matrículas</a></li>
                                 <li><a class="dropdown-item" href="./accesibilidad.html">Accesibilidad</a></li>
                                 <li><a class="dropdown-item" href="./contacto.html">Contacto</a></li>
-                                <li><a class="dropdown-item fw-bold logout" href="#">Cerrar sesión</a></li>
+                                <% } %>
+                                <li><a class="dropdown-item fw-bold logout" href="/api/usuarios/logout">Cerrar sesión</a></li>
                             </ul>
                         </li>
                     </ul>
@@ -87,7 +96,7 @@
                 <div class="text-end">
                     <p class="m-0 mb-1"><span id="n_courses"></span> cursos encontrados</p>
                 </div>
-                <table class="table table-primary mb-0">
+                <table class="table table-primary mb-0<%= rol !== 'admin' ? ' sin-accion' : '' %>">
                     <thead>
                         <tr class="text-center">
                             <th>ID</th>
@@ -100,13 +109,14 @@
                             <th>Plazas</th>
                             <th>Imagen</th>
                             <th>Estado</th>
-                            <th>Acción</th>
+                            <th<%= rol !== 'admin' ? ' hidden' : '' %>>Acción</th>
                         </tr>
                     </thead>
                     <tbody id="courses_tab" class="text-capitalize align-middle">
                     </tbody>
                 </table>
             </div>
+            <% if (rol === 'admin') { %>
             <section class="container my-5">
                 <h2 class="my-3">Agregar curso</h2>
                 <form id="create_form">
@@ -214,6 +224,7 @@
                     <button type="submit" class="btn w-100 mt-2">Actualizar curso</button>
                 </form>
             </section>
+            <% } %>
         </div>
     </main>
     <footer class="d-flex flex-wrap justify-content-between">
@@ -222,7 +233,6 @@
         <p>By Daniel Maksymiv &amp; Guillermo Patiño</p>
     </footer>
 
-    <!-- Modal Estado Operación Administrativa -->
     <div class="modal" tabindex="-1" id="statusModal">
         <div class="modal-dialog">
             <div class="modal-content">

@@ -5,6 +5,12 @@ const email = form['reg_email'];
 const passwd = form['reg_passwd'];
 const passwd_conf = form['reg_conf_passwd'];
 
+function showModal(title, info) {
+    document.getElementById("statusTitle").textContent = title;
+    document.getElementById("statusInfo").textContent = info;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("registerModal")).show();
+}
+
 function clear_validity(elem) {
     elem.classList.remove('is-invalid');
     elem.parentElement.querySelector('.invalid-feedback').textContent = "";
@@ -19,7 +25,7 @@ const inputs = [name, email, passwd, passwd_conf];
 inputs.forEach((elem) => elem.addEventListener('input', () => clear_validity(elem)));
 passwd.addEventListener('input', () => clear_validity(passwd_conf));
 
-form.addEventListener("submit", function (e) {
+form.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     if (name.validity.valueMissing || name.value.trim() === "") {
@@ -52,10 +58,27 @@ form.addEventListener("submit", function (e) {
         return;
     }
 
-    // Modal
-    document.getElementById("regModalName").textContent = name.value;
-    document.getElementById("regModalEmail").textContent = email.value;
+    let res;
+    try{
+        res = await fetch('/api/usuarios/sign-up', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ nombre: name.value.trim(), email: email.value, password: passwd.value })
+        })
+    }catch(e){
+        showModal("ERROR", "Ha surgido un error de conexión");
+        return;
+    }
 
-    const modal = new bootstrap.Modal(document.getElementById("successRegisterModal"));
-    modal.show();
+    if(!res.ok){
+        const error_data = await res.json();
+        showModal("No se ha podido registrar", error_data.error);
+        return;
+    }else{
+        showModal("¡Bienvenido!", "Cuenta creada con éxito. Ahora podrá iniciar sesión con su cuenta.");
+        form.reset();
+    }
+
 });

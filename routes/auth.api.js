@@ -1,15 +1,16 @@
 import { Router } from 'express';
-import authService from '../services/authorization.js';
+import authService from '../services/auth.js';
 import error from '../errors.js';
+import checkRole from '../services/checkRole.js';
 
 const router = Router();
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', checkRole.checkUnloged, async (req, res, next) => {
     try{
         const user = await authService.obtener_credencial(req.body);
         if(user){
             req.session.usuario = {
-                email: user.id_usuario,
+                id: user.id_usuario,
                 rol: user.rol
             };
             res.sendStatus(200);
@@ -23,11 +24,18 @@ router.post('/login', async (req, res, next) => {
 
 router.post('/sign-up', async (req, res, next) => {
     try{
-        await authService.registrar();
-        
+        await authService.registrar(req.body);
+        res.sendStatus(204);
     }catch(e){
         next(e);
     }
+});
+
+router.get('/logout', checkRole.checkLoged, (req, res, next) => {
+    req.session.destroy(err => {
+        if(err) next(err);
+        else res.redirect('/');
+    });
 });
 
 export default router;
