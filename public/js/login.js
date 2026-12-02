@@ -49,15 +49,13 @@ form.addEventListener("submit", async function (e) {
         });
     }catch(e){
         errorLabel.textContent = "Ha ocurrido un error de conexión";
+        return;
     }
-console.log("a");
+
     if(!res.ok){
-        console.log("b");
         const err = await res.json();
         errorLabel.textContent = err.error;
     }else{
-        console.log("c");
         window.location.href = "/";
     }
-    console.log("d");
 });

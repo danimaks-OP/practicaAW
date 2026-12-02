@@ -1,6 +1,11 @@
 import db from '../db/mariadb.js'
 import error from '../errors.js';
 
+async function listar() {
+    const res = await db.query("SELECT id_usuario, nombre, email, rol, fecha_registro, activo FROM usuarios");
+    return res;
+}
+
 async function obtener_credencial(user){
     const res = await db.query("SELECT id_usuario, rol FROM usuarios WHERE email = ? AND password = ? AND activo", [user.email, user.password]);
     return res.length === 0 ? null : res[0];
@@ -18,4 +23,4 @@ async function registrar(u){
     await db.query("INSERT INTO usuarios(nombre, email, password) VALUES (?, ?, ?)", [u.nombre, u.email, u.password]);
 }
 
-export default { obtener_credencial, registrar };
+export default { listar, obtener_credencial, registrar };

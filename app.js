@@ -5,7 +5,7 @@ import error from './errors.js';
 import cursosRouter from './routes/cursos.api.js';
 import docentesRouter from './routes/docentes.api.js';
 import aulasRouter from './routes/aulas.api.js';
-import authRouter from './routes/auth.api.js';
+import usersRouter from './routes/usuarios.api.js';
 import matriculasRouter from './routes/matriculas.api.js';
 import checkRole from "./services/checkRole.js";
 
@@ -19,7 +19,7 @@ app.use(session({secret: process.env.SESSION_SECRET, resave: false, saveUninitia
 
 app.use(express.static('./public'));
 
-app.use('/api/usuarios', authRouter);
+app.use('/api/usuarios', usersRouter);
 
 app.use('/api/cursos', cursosRouter);
 

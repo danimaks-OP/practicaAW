@@ -25,7 +25,7 @@ router.post('/', checkRole.checkAlumno, async (req, res, next) => {
 
 router.delete('/:id', checkRole.checkAlumno, async (req, res, next) => {
     try {
-        await matriculasService.eliminar(req.params.id);
+        await matriculasService.eliminar(req.session.usuario.id, req.params.id);
         res.sendStatus(204);
     } catch (e) {
         next(e);
