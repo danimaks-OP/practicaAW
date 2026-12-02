@@ -9,7 +9,7 @@ function checkLoged(req, res, next) {
 }
 
 function checkAlumno(req, res, next) {
-    if(req.session.usuario.rol === 'alumno'){
+    if(req.session.usuario?.rol === 'alumno'){
         next();
     }else{
         next(new error.UnauthorizedError("Solo un alumno puede realizar esta acción"));
@@ -17,7 +17,7 @@ function checkAlumno(req, res, next) {
 }
 
 function checkAdmin(req, res, next) {
-    if(req.session.usuario.rol === 'admin'){
+    if(req.session.usuario?.rol === 'admin'){
         next();
     }else{
         next(new error.UnauthorizedError("Solo un administrador puede realizar esta acción"));

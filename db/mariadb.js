@@ -17,4 +17,19 @@ async function query(sql, params){
     }
 }
 
-export default { query };
+async function transaction(fn) {
+    const conn = await pool.getConnection();
+    try {
+        await conn.beginTransaction();
+        const result = await fn(conn);
+        await conn.commit();
+        return result;
+    } catch (e) {
+        await conn.rollback();
+        throw e;
+    } finally {
+        conn.release();
+    }
+}
+
+export default { query, transaction };
