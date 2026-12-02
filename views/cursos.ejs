@@ -10,6 +10,9 @@
     <link rel="icon" type="image/png" href="./assets/logos/logo_32.png">
     <link rel="stylesheet" href="./css/bootstrap.min.css">
     <link rel="stylesheet" href="./css/estilos.css">
+    <% if(rol === 'alumno'){ %>
+    <style> th:last-child, td:last-child { display: none; } </style>
+    <% } %>
 </head>
 
 <body class="d-flex flex-column min-vh-100">

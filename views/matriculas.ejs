@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="./css/bootstrap.min.css">
     <link rel="stylesheet" href="./css/estilos.css">
     <% if(rol === 'admin'){ %>
-    <style> th:last-child, td:last-child { display: none; } </style>
+    <style> .activate-btn * { display: none; } </style>
     <% } else { %>
     <style> th:nth-child(2), td:nth-child(2) { display: none; } </style>
     <% } %>
@@ -90,7 +90,7 @@
                             <th>ID Curso</th>
                             <th>Fecha</th>
                             <th>Estado</th>
-                            <th<%= rol === 'admin' ? ' hidden' : '' %>>Acción</th>
+                            <th>Acción</th>
                         </tr>
                     </thead>
                     <tbody id="matriculas_tab" class="text-capitalize align-middle">

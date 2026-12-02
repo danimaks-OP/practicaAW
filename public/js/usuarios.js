@@ -31,7 +31,7 @@ function drawTable() {
         createTableData(tr, u.email);
         createTableData(tr, u.rol);
         createTableData(tr, formatDate(u.fecha_registro));
-        createTableData(tr, u.activo === 1 ? "activo" : "inactivo");
+        createTableData(tr, u.activo === 1 ? "Activo" : "Inactivo");
 
         frag.append(tr);
         count++;

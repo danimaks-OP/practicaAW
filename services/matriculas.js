@@ -41,8 +41,13 @@ async function insertar(id_usuario, data) {
     });
 }
 
-async function eliminar(id_usuario, id_matricula) {
-    const res = await db.query("UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ? AND id_usuario = ? AND estado = 'activa'", [id_matricula, id_usuario]);
+async function eliminar(usuario, id_matricula) {
+    let res;
+    if(usuario.rol === 'admin'){
+        res= await db.query("UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ? AND estado = 'activa'", [id_matricula]);
+    }else {
+        res= await db.query("UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ? AND id_usuario = ? AND estado = 'activa'", [id_matricula, usuario.id]);
+    }
     if (res.affectedRows === 0)
         throw new error.ValidationError("No existe una matrícula con los IDs proporcionados o ya está cancelada");
 }

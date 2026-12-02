@@ -36,6 +36,7 @@ function createDeleteButton(matriculaId) {
     btn.addEventListener("click", async () => cancelarMatricula(matriculaId));
     const td_btn = document.createElement("td");
     td_btn.append(btn);
+    td_btn.classList.add("delete-btn");
     return td_btn;
 }
 
@@ -71,6 +72,7 @@ function createActivateButton(matriculaId) {
     btn.addEventListener("click", async () => activarMatricula(matriculaId));
     const td_btn = document.createElement("td");
     td_btn.append(btn);
+    td_btn.classList.add("activate-btn");
     return td_btn;
 }
 
