@@ -126,6 +126,7 @@ function showErrorTable(error) {
     tr.classList.add("table-danger");
     const td = document.createElement("td");
     td.setAttribute("colspan", "10");
+    td.classList.add("info-row");
     td.textContent = error;
     tr.append(td);
     matriculasTable.replaceChildren(tr);
@@ -138,6 +139,7 @@ function showLoadingTable() {
     const td = document.createElement("td");
     td.setAttribute("colspan", "10");
     td.textContent = "Cargando...";
+    td.classList.add("info-row");
     tr.append(td);
     matriculasTable.replaceChildren(tr);
     nMatriculas.textContent = "-";

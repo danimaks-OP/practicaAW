@@ -60,6 +60,7 @@ function showErrorTable(error) {
     tr.classList.add("table-danger");
     const td = document.createElement("td");
     td.setAttribute("colspan", "10");
+    td.classList.add("info-row");
     td.textContent = error;
     tr.append(td);
     docentesTable.replaceChildren(tr);
@@ -71,6 +72,7 @@ function showLoadingTable() {
     tr.classList.add("table-info");
     const td = document.createElement("td");
     td.setAttribute("colspan", "10");
+    td.classList.add("info-row");
     td.textContent = "Cargando...";
     tr.append(td);
     docentesTable.replaceChildren(tr);

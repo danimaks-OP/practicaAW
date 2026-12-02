@@ -13,7 +13,7 @@
     <% if(rol === 'admin'){ %>
     <style> .activate-btn * { display: none; } </style>
     <% } else { %>
-    <style> th:nth-child(2), td:nth-child(2) { display: none; } </style>
+    <style> th:nth-child(2), td:nth-child(2):not(.info-row) { display: none; } </style>
     <% } %>
 </head>
 
